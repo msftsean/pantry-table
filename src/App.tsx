@@ -135,7 +135,7 @@ function App() {
 
         <section className="results" ref={resultsRef} aria-labelledby="results-heading">
           <div className="section-heading results-heading"><div><p className="eyebrow">A LITTLE SOMETHING FOR YOU</p><h2 id="results-heading">From your shelf to your table<span className="period">.</span></h2><p className="results-intro">Curated recipes, ranked by what you have. Your goal breaks ties.</p></div><span className="results-count">{matches.length} RECIPES TO EXPLORE</span></div>
-          {settings.pantry.length === 0 ? <div className="empty-results"><strong>Let's start with your pantry.</strong><p>Add an ingredient to find recipes that use what you have.</p></div> : matches.length === 0 ? <div className="empty-results"><strong>No recipes match those exclusions.</strong><p>Try changing an exclusion if it's safe for you, or add different ingredients.</p></div> : <>
+          {settings.pantry.length === 0 ? <div className="empty-results"><strong>Let's start with your pantry.</strong><p>Add an ingredient to find recipes that use what you have.</p></div> : matches.length === 0 ? <div className="empty-results"><strong>No recipes match your pantry and exclusions.</strong><p>Add different ingredients or reset the demo pantry. Your allergy exclusions stay applied unless you change them.</p></div> : <>
             <div className="recipe-grid">{matches.slice(0, showAll ? undefined : 3).map((match) => <RecipeCard key={match.recipe.id} match={match} open={() => setSelected(match)} />)}</div>
             {matches.length > 3 && <button className="more-button" onClick={() => setShowAll((value) => !value)}>{showAll ? 'Show fewer recipes ↑' : `Explore all ${matches.length} recipes ↓`}</button>}
           </>}
