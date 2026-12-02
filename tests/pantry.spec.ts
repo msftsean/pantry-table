@@ -1,0 +1,51 @@
+import { expect, test } from '@playwright/test'
+
+test('pantry, exclusions, recipe details, persistence, and reset work together', async ({ page }, testInfo) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/')
+  await expect(page.getByRole('heading', { name: 'Good food is already here.' })).toBeVisible()
+  await page.screenshot({ path: testInfo.outputPath('desktop.png'), fullPage: true })
+
+  const bowl = page.getByRole('article').filter({ hasText: 'Sunny chickpea bowl' })
+  await expect(bowl).toContainText('6 of 6 ingredients')
+  await page.getByRole('button', { name: 'Remove Chickpeas' }).click()
+  await expect(bowl).toContainText('5 of 6 ingredients')
+  await page.getByLabel('Add an ingredient').fill('garbanzo beans')
+  await page.getByRole('button', { name: 'Add ingredient', exact: true }).click()
+  await expect(bowl).toContainText('6 of 6 ingredients')
+
+  await page.getByRole('button', { name: 'Higher protein', exact: true }).click()
+  await expect(page.getByRole('button', { name: 'Higher protein', exact: true })).toHaveAttribute('aria-pressed', 'true')
+  await page.getByRole('button', { name: 'Explore all 10 recipes' }).click()
+  await expect(page.getByRole('article').filter({ hasText: 'Tomato & egg skillet' })).toBeVisible()
+  await page.getByRole('button', { name: '+ Egg', exact: true }).click()
+  await expect(page.getByRole('article').filter({ hasText: 'Tomato & egg skillet' })).toHaveCount(0)
+  await page.reload()
+  await expect(page.getByRole('button', { name: '× Egg', exact: true })).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.getByRole('button', { name: 'Higher protein', exact: true })).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.getByRole('button', { name: 'Remove Chickpeas' })).toBeVisible()
+
+  const openButton = page.getByRole('button', { name: 'View recipe for Sunny chickpea bowl' })
+  await openButton.click()
+  await expect(page.getByRole('dialog')).toBeVisible()
+  await expect(page.getByRole('dialog')).toContainText('What you need')
+  await expect(page.getByRole('dialog')).toContainText("Let's make it")
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('dialog')).not.toBeVisible()
+  await expect(openButton).toBeFocused()
+
+  await page.getByRole('button', { name: 'Reset demo pantry' }).click()
+  await expect(page.getByRole('button', { name: 'Balanced', exact: true })).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.getByRole('button', { name: '+ Egg', exact: true })).toHaveAttribute('aria-pressed', 'false')
+})
+
+test('mobile layout and invalid ingredient feedback', async ({ page }, testInfo) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/')
+  await page.getByLabel('Add an ingredient').fill('mystery item')
+  await page.getByRole('button', { name: 'Add ingredient', exact: true }).click()
+  await expect(page.getByRole('alert')).toContainText('Choose an ingredient')
+  await expect(page.getByRole('heading', { name: 'What feels good to you?' })).toBeVisible()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
+  await page.screenshot({ path: testInfo.outputPath('mobile.png'), fullPage: true })
+})
