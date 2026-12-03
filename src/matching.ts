@@ -33,7 +33,7 @@ export function rankRecipes(recipes: Recipe[], pantry: string[], goal: Goal, exc
       goalFit: recipe.goals.includes(goal),
       allergens: recipeAllergenList,
     }
-  }).filter((match) => !match.allergens.some((allergen) => excluded.includes(allergen)))
+  }).filter((match) => match.matched.length > 0 && !match.allergens.some((allergen) => excluded.includes(allergen)))
     .sort((a, b) => (b.matched.length / b.recipe.ingredients.length) - (a.matched.length / a.recipe.ingredients.length)
       || Number(b.goalFit) - Number(a.goalFit)
       || a.recipe.title.localeCompare(b.recipe.title))

@@ -9,6 +9,7 @@
     "lint": "oxlint",
     "preview": "vite preview",
     "test": "vitest run src",
+    "test:eval": "vitest run src/evals",
     "test:browser": "playwright test"
   },
   "dependencies": {
